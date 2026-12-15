@@ -17,3 +17,4 @@
 local.properties
 /.scout-avd/
 .env
+node_modules

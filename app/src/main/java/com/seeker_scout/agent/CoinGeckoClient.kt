@@ -1,27 +1,40 @@
 package com.seeker_scout.agent
 
+import com.seeker_scout.BuildConfig
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
 
 /**
- * CoinGecko onchain API client (network: solana).
- * Demo plan: https://api.coingecko.com/api/v3 + header x-cg-demo-api-key.
- * Pro/Analyst: https://pro-api.coingecko.com/api/v3 + header x-cg-pro-api-key.
- * Key comes from BuildConfig / local.properties, never committed.
+ * CoinGecko onchain client (network: solana).
  *
- * Endpoints:
+ * Normal builds ship NO API key. They talk to our own proxy
+ * (`BuildConfig.COINGECKO_PROXY`), which adds the key server-side. The proxy
+ * is a Cloudflare Tunnel in front of `proxy/server.js`:
+ *   EXPOSED_DOMAIN -> http://127.0.0.1:8788 -> https://api.coingecko.com/api/v3
+ *
+ * Leaving COINGECKO_PROXY unset falls back to a direct CoinGecko call with
+ * a key supplied at runtime (debug/dev only) or via BuildConfig.
+ *
+ * Endpoints (proxied 1:1):
  *  GET /onchain/networks/solana/new_pools?include=base_token,dex
  *  GET /onchain/networks/solana/tokens/{address}/info
  */
 class CoinGeckoClient(private val apiKey: String, private val pro: Boolean = false) {
-    private val base = if (pro) "https://pro-api.coingecko.com/api/v3" else "https://api.coingecko.com/api/v3"
+    private val proxy: String? = BuildConfig.COINGECKO_PROXY.takeIf { it.isNotBlank() }
+    private val base = when {
+        proxy != null -> proxy
+        pro -> "https://pro-api.coingecko.com/api/v3"
+        else -> "https://api.coingecko.com/api/v3"
+    }
 
     private fun get(path: String): JSONObject {
         val conn = URL(base + path).openConnection() as HttpURLConnection
         conn.setRequestProperty("accept", "application/json")
-        if (apiKey.isNotBlank()) {
+        // When going through the proxy the key lives on the server; never send
+        // it from the phone.
+        if (proxy == null && apiKey.isNotBlank()) {
             conn.setRequestProperty(if (pro) "x-cg-pro-api-key" else "x-cg-demo-api-key", apiKey)
         }
         conn.connectTimeout = 15_000; conn.readTimeout = 15_000

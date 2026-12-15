@@ -1,0 +1,9 @@
+name = "seeker-scout-proxy"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# No secrets here. Set with:
+#   wrangler secret put COINGECKO_KEY
+# Optional (Analyst/Pro key): add a plain var COINGECKO_PRO = "1" in the dashboard
+# or `wrangler deploy --var COINGECKO_PRO:1`.

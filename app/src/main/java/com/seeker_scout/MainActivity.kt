@@ -124,7 +124,8 @@ fun WalletScreen(
                     )
                 }
                 Button(onClick = { onScout(key) }, enabled = !state.scouting &&
-                    (key.isNotBlank() || BuildConfig.COINGECKO_API_KEY.isNotBlank())) {
+                    (key.isNotBlank() || BuildConfig.COINGECKO_API_KEY.isNotBlank() ||
+                        BuildConfig.COINGECKO_PROXY.isNotBlank())) {
                     Text(if (state.scouting) "Scouting new Solana pools…" else "Scout new pools")
                 }
                 if (BuildConfig.DEBUG) {

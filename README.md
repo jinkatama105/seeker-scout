@@ -25,15 +25,28 @@ This is a risk screen, not financial advice. It never trades for you.
 
 ## How CoinGecko API is used
 
-Network id `solana`. Demo plan base `https://api.coingecko.com/api/v3`
-with header `x-cg-demo-api-key`; Pro/Analyst uses
-`https://pro-api.coingecko.com/api/v3` with `x-cg-pro-api-key`
-(`COINGECKO_PRO=true`).
+Network id `solana`. The APK calls **our own proxy**, which adds the API key
+server-side — **no CoinGecko key ships in the APK**. The proxy is
+`proxy/server.js` (plain Node, ~90 lines) behind a Cloudflare Tunnel at
+`https://scout.squeekimpact.my.id`. It forwards only the two read-only
+onchain paths the app needs to
+`https://api.coingecko.com/api/v3` (Demo) or
+`https://pro-api.coingecko.com/api/v3` (Analyst/Pro, `COINGECKO_PRO=1`).
 
 | Endpoint | Used for |
 |---|---|
 | `GET /onchain/networks/solana/new_pools?include=base_token,dex` | Newest Solana pools: reserve/liquidity, FDV, 24h volume, buys/sells, pool age |
 | `GET /onchain/networks/solana/tokens/{address}/info` | Mint/freeze authority, honeypot flag, GT score, holder count, top-10 holder distribution |
+
+Build for judges with the proxy baked in (this is the default build):
+
+```bash
+COINGECKO_PROXY='https://scout.squeekimpact.my.id' ./gradlew assembleDebug
+```
+
+`COINGECKO_PROXY` is not a secret — it's just a URL. `COINGECKO_API_KEY` is
+never set for distributed builds. For local dev you can run the proxy with
+`cd proxy && COINGECKO_PRO=true COINGECKO_KEY=... node server.js`.
 
 Scoring rules live in `app/src/main/java/com/seeker_scout/agent/ScoutScoring.kt`
 and are unit-tested (`ScoutScoringTest.kt`). A JS mirror with a
