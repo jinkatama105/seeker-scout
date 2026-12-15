@@ -9,47 +9,43 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+// Fixed brand palette — dynamic color is disabled so the app keeps the
+// mytips.fun-style near-white + violet identity on every device.
+private val BrandLight = lightColorScheme(
+    primary = Accent,
+    onPrimary = CardWhite,
+    secondary = AccentDeep,
+    onSecondary = CardWhite,
+    tertiary = PinkInk,
+    background = Bg,
+    onBackground = Ink,
+    surface = CardWhite,
+    onSurface = Ink,
+    surfaceVariant = Tint,
+    onSurfaceVariant = Slate,
+    outline = Line,
+    outlineVariant = Line,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val BrandDark = darkColorScheme(
+    primary = Accent,
+    onPrimary = CardWhite,
+    secondary = AccentDeep,
+    background = Ink,
+    surface = Color(0xFF1F1F33),
+    onSurface = CardWhite,
 )
 
 @Composable
 fun SeekerScoutTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+    val colorScheme = if (darkTheme) BrandDark else BrandLight
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
