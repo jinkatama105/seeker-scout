@@ -1,0 +1,13 @@
+import {readFileSync} from "fs";
+import {score} from "./scoring.mjs";
+const fx=JSON.parse(readFileSync(new URL("../fixtures/new_pools_sample.json",import.meta.url)));
+const out=fx.candidates.map(score).sort((a,b)=>b.score-a.score);
+for(const b of out) console.log(`${b.symbol} ${b.score}/100 ${b.verdict} — ${b.reasons.join(" · ")}`);
+const by=Object.fromEntries(out.map(b=>[b.symbol,b]));
+const assert=(c,m)=>{if(!c){console.error("FAIL",m);process.exit(1);}};
+assert(by.SAFE.verdict==="PASS"&&by.SAFE.score>=90,"SAFE passes");
+assert(by.WATCH.verdict==="WATCH","WATCH watches");
+assert(by.RUG.verdict==="REJECT"&&by.RUG.score<40,"RUG rejected");
+assert(by.HONEY.verdict==="REJECT","honeypot rejected despite liquidity");
+assert(out[0].symbol==="SAFE","ranking puts SAFE first");
+console.log("ALL SCORING TESTS PASS");

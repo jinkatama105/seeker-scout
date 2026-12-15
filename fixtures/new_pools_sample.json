@@ -1,0 +1,9 @@
+{
+  "_note": "Shape-faithful sample of GET /onchain/networks/solana/new_pools?include=base_token,dex plus tokens/{mint}/info enrichment. Values are illustrative, structure matches CoinGecko onchain API.",
+  "candidates": [
+    {"poolAddress":"PoolSafe111","tokenAddress":"MintSafe111","symbol":"SAFE","name":"Safe Launch","reserveUsd":250000,"fdvUsd":900000,"volume24hUsd":180000,"buys24h":420,"sells24h":310,"poolAgeHours":30,"mintAuthorityAlive":false,"freezeAuthorityAlive":false,"honeypot":false,"top10HolderPct":22,"holderCount":5400,"gtScore":78},
+    {"poolAddress":"PoolWatch222","tokenAddress":"MintWatch222","symbol":"WATCH","name":"Watch Me","reserveUsd":15000,"fdvUsd":400000,"volume24hUsd":60000,"buys24h":180,"sells24h":150,"poolAgeHours":3,"mintAuthorityAlive":false,"freezeAuthorityAlive":true,"honeypot":false,"top10HolderPct":48,"holderCount":640,"gtScore":45},
+    {"poolAddress":"PoolRug333","tokenAddress":"MintRug333","symbol":"RUG","name":"Rug Pull","reserveUsd":3000,"fdvUsd":2000000,"volume24hUsd":90000,"buys24h":90,"sells24h":260,"poolAgeHours":0.4,"mintAuthorityAlive":true,"freezeAuthorityAlive":true,"honeypot":false,"top10HolderPct":82,"holderCount":57,"gtScore":12},
+    {"poolAddress":"PoolHoney444","tokenAddress":"MintHoney444","symbol":"HONEY","name":"Honeypot","reserveUsd":80000,"fdvUsd":500000,"volume24hUsd":20000,"buys24h":200,"sells24h":5,"poolAgeHours":12,"mintAuthorityAlive":false,"freezeAuthorityAlive":false,"honeypot":true,"top10HolderPct":30,"holderCount":900,"gtScore":60}
+  ]
+}
