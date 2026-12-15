@@ -79,28 +79,47 @@ node tools/test-scoring.mjs
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug APK accepts a CoinGecko Demo API key at runtime. It is held in
-Compose state only. Re-enter it if the activity restarts. Leave
-`COINGECKO_API_KEY` unset when distributing builds because build-time values
-are embedded in the APK. The project does not automatically load .env.
+The APK ships **no API key**. **Scout new pools** calls the proxy at
+`BuildConfig.COINGECKO_PROXY` (`https://scout.squeekimpact.my.id`), which adds
+the key server-side. A CoinGecko key can still be typed into the field for
+local dev; it stays in Compose state only and is never sent when the proxy is
+set.
 
 - **Try sample pools · offline** runs the real scoring code on three labeled
   fixtures without using a wallet or network. Allow notifications to see the
   example PASS alert. This button is debug-only.
-- **Scout new pools** uses the live CoinGecko API and requires a key.
+- **Scout new pools** uses the proxy → live CoinGecko API.
 - Test connect and message signing with Solana Fake Wallet on devnet.
-  Replace the placeholder identity domain before publishing.
 
 ## Screenshots
 
-<!-- TODO before submit: 2-4 real screenshots/GIFs in docs/screenshots/ -->
-- `docs/screenshots/briefs.png` — ranked PASS/WATCH/REJECT briefs (pending device capture)
-- `docs/screenshots/notification.png` — PASS notification (pending)
-- `docs/screenshots/wallet.png` — Seeker Connect sign-in (pending)
+| Screen | File |
+|---|---|
+| Home (hero, wallet connected) | `docs/screenshots/01-home.png` |
+| Key entered | `docs/screenshots/02-key-entered.png` |
+| Scanning | `docs/screenshots/03-scanning.png` |
+| Live results (proxy, no key in app) | `docs/screenshots/04-results-live.png` |
+| Wallet sign success | `docs/screenshots/03-sign-success.png` |
+| Live pools (first run) | `docs/screenshots/04-live-pools.png` |
+
+<!-- Screenshots below are from the emulator (Android 14, WHPX). -->
+- `docs/screenshots/03-home.png` — home after the hero redesign
+- `docs/screenshots/04-results.png` — live results from the proxy
 
 ## Demo video
 
 Up to 3 minutes, link added here before submission (pending).
+
+## Proxy
+
+```
+APK ──HTTPS──▶ scout.squeekimpact.my.id ──▶ 127.0.0.1:8788 (proxy/server.js) ──▶ CoinGecko
+                (Cloudflare Tunnel)           adds x-cg-pro-api-key from env
+```
+
+The key never leaves the server. `proxy/src/index.js` is the same handler as a
+Cloudflare Worker: deploy with `wrangler deploy` and `wrangler secret put
+COINGECKO_KEY` when a permanent host is wanted.
 
 ## Attribution
 
