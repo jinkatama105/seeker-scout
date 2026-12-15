@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Card
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -89,67 +89,71 @@ fun WalletScreen(
     onSample: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+    var key by remember { mutableStateOf("") }
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = "Seeker Scout + Seeker Connect",
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-        )
-        if (state.address == null) {
-            SeekerConnectButton(onClick = onConnect, enabled = !state.isLoading)
-        } else {
-            Text(
-                text = "Connected: ${state.address.take(4)}…${state.address.takeLast(4)}",
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Button(onClick = onSignMessage, enabled = !state.isLoading) {
-                Text("Sign message")
-            }
-            OutlinedButton(onClick = onDisconnect, enabled = !state.isLoading) {
-                Text("Disconnect")
-            }
-        }
-        var key by remember { mutableStateOf("") }
-        if (BuildConfig.COINGECKO_API_KEY.isBlank()) {
-            OutlinedTextField(
-                value = key, onValueChange = { key = it.trim() }, singleLine = true,
-                label = { Text("CoinGecko key · session only") },
-                visualTransformation = PasswordVisualTransformation(),
-            )
-        }
-        Button(onClick = { onScout(key) }, enabled = !state.scouting &&
-            (key.isNotBlank() || BuildConfig.COINGECKO_API_KEY.isNotBlank())) {
-            Text(if (state.scouting) "Scouting new Solana pools…" else "Scout new pools")
-        }
-        if (BuildConfig.DEBUG) {
-            OutlinedButton(onClick = onSample, enabled = !state.scouting) {
-                Text("Try sample pools · offline")
-            }
-        }
-        LazyColumn(modifier = Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(state.briefs) { brief ->
-                Card {
-                    Column(Modifier.padding(12.dp)) {
-                        Text(brief.headline(), style = MaterialTheme.typography.titleMedium)
-                        Text(brief.body(), style = MaterialTheme.typography.bodySmall)
-                        Text(if (state.sample) "Sample data · offline" else "Data by CoinGecko API", style = MaterialTheme.typography.labelSmall)
+        item { ScoutHero(state.scouting, state.briefs.size, state.sample) }
+        item {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (state.address == null) {
+                    SeekerConnectButton(onClick = onConnect, enabled = !state.isLoading)
+                } else {
+                    Text(
+                        text = "Connected: ${state.address.take(4)}…${state.address.takeLast(4)}",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Button(onClick = onSignMessage, enabled = !state.isLoading) {
+                        Text("Sign message")
+                    }
+                    OutlinedButton(onClick = onDisconnect, enabled = !state.isLoading) {
+                        Text("Disconnect")
+                    }
+                }
+                if (BuildConfig.COINGECKO_API_KEY.isBlank()) {
+                    OutlinedTextField(
+                        value = key, onValueChange = { key = it.trim() }, singleLine = true,
+                        label = { Text("CoinGecko key · session only") },
+                        visualTransformation = PasswordVisualTransformation(),
+                    )
+                }
+                Button(onClick = { onScout(key) }, enabled = !state.scouting &&
+                    (key.isNotBlank() || BuildConfig.COINGECKO_API_KEY.isNotBlank())) {
+                    Text(if (state.scouting) "Scouting new Solana pools…" else "Scout new pools")
+                }
+                if (BuildConfig.DEBUG) {
+                    OutlinedButton(onClick = onSample, enabled = !state.scouting) {
+                        Text("Try sample pools · offline")
                     }
                 }
             }
         }
-        state.message?.let {
+        itemsIndexed(state.briefs) { index, brief ->
+            androidx.compose.runtime.key(brief, state.sample) {
+                PoolEntrance(index) {
+                    Card {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(brief.headline(), style = MaterialTheme.typography.titleMedium)
+                            Text(brief.body(), style = MaterialTheme.typography.bodySmall)
+                            Text(if (state.sample) "Sample data · offline" else "Data by CoinGecko API", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
+        }
+        state.message?.let { message -> item {
             Text(
-                text = it,
+                text = message,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
             )
-        }
+        } }
     }
 }
 
