@@ -1,19 +1,23 @@
 /**
- * CoinGecko proxy for Seeker Scout.
+ * CoinGecko proxy for Seeker Scout (Cloudflare Worker).
  *
  * The APK never sees the API key. It calls this Worker, and the Worker
  * forwards to CoinGecko with the key from the Worker secret
- * (`COINGECKO_KEY`). The secret is set with `wrangler secret put` and never
- * lives in the repo or the APK.
+ * (`COINGECKO_KEY`). The secret is set with `wrangler secret put` or the
+ * Cloudflare API and never lives in the repo or the APK.
+ *
+ *   GET /health
+ *     -> { ok: true, pro: <bool>, has_key: <bool> }
  *
  *   GET /onchain/networks/solana/new_pools?include=base_token,dex
- *     -> GET https://api.coingecko.com/api/v3/onchain/networks/solana/new_pools?...
+ *     -> https://pro-api.coingecko.com/api/v3/onchain/... (Analyst/Pro key)
+ *     -> https://api.coingecko.com/api/v3/onchain/...     (Demo key)
  *
  * Only GET, only the onchain read paths the app needs. No key echo in
  * responses, no arbitrary hosts.
  */
 
-const UPSTREAM = 'https://api.coingecko.com/api/v3';
+const USER_AGENT = 'SeekerScout/0.1 (+https://github.com/jinkatama105/seeker-scout)';
 
 // Read-only paths the app is allowed to hit through the proxy.
 const ALLOWED = [
@@ -29,8 +33,11 @@ export default {
       return json({ error: 'method_not_allowed' }, 405);
     }
 
+    const pro = env.COINGECKO_PRO === '1';
+    const key = env.COINGECKO_KEY;
+
     if (url.pathname === '/health') {
-      return json({ ok: true });
+      return json({ ok: true, pro, has_key: Boolean(key) });
     }
 
     const path = url.pathname + url.search;
@@ -38,18 +45,20 @@ export default {
       return json({ error: 'path_not_allowed' }, 403);
     }
 
-    const key = env.COINGECKO_KEY;
     if (!key) {
       return json({ error: 'proxy_misconfigured' }, 500);
     }
 
-    const upstream = await fetch(UPSTREAM + path, {
+    const base = pro
+      ? 'https://pro-api.coingecko.com/api/v3'
+      : 'https://api.coingecko.com/api/v3';
+
+    const upstream = await fetch(base + path, {
       method: 'GET',
       headers: {
         accept: 'application/json',
-        // Analyst/Pro key uses the pro header + pro host. Demo uses demo
-        // header + api host. COINGECKO_PRO=1 switches to the pro API.
-        ...(env.COINGECKO_PRO === '1'
+        'user-agent': USER_AGENT,
+        ...(pro
           ? { 'x-cg-pro-api-key': key }
           : { 'x-cg-demo-api-key': key }),
       },

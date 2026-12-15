@@ -113,8 +113,8 @@ Up to 3 minutes, link added here before submission (pending).
 ## Proxy
 
 ```
-APK ──HTTPS──▶ scout.squeekimpact.my.id ──▶ 127.0.0.1:8788 (proxy/server.js) ──▶ CoinGecko
-                (Cloudflare Tunnel)           adds x-cg-pro-api-key from env
+APK ──HTTPS──▶ seeker-scout-proxy.mwhy74138.workers.dev ──▶ CoinGecko
+                (Cloudflare Worker, key added server-side)
 ```
 
 The key never leaves the server. `proxy/src/index.js` is the same handler as a

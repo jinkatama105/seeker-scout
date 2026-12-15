@@ -20,7 +20,7 @@ android {
         buildConfigField("boolean", "COINGECKO_PRO", (System.getenv("COINGECKO_PRO") ?: "false"))
         // When set, the app calls this proxy instead of CoinGecko directly and
         // sends no API key. Set at build time: COINGECKO_PROXY=https://.../v3
-        val cgProxy = System.getenv("COINGECKO_PROXY") ?: ""
+        val cgProxy = System.getenv("COINGECKO_PROXY") ?: "https://seeker-scout-proxy.mwhy74138.workers.dev"
         buildConfigField("String", "COINGECKO_PROXY", "\"$cgProxy\"")
     }
 
