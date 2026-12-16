@@ -19,3 +19,12 @@ val GreenTint = Color(0xFFDCFCE7)
 val GreenInk = Color(0xFF15803D)
 val RedTint = Color(0xFFFEE2E2)
 val RedInk = Color(0xFFB91C1C)
+
+// "yoko" frozen-yogurt inspired accent (periwinkle blue) used for the hero
+// object and playful micro-interactions.
+val Periwinkle = Color(0xFF5B7CFA)
+val PeriwinkleDeep = Color(0xFF3F5CE0)
+val PeriwinkleSoft = Color(0xFF8FA6FF)
+val Mango = Color(0xFFFFC24A)
+val Strawberry = Color(0xFFFF6B8A)
+val Mint = Color(0xFF75F3CA)
