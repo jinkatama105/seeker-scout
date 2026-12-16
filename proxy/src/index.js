@@ -45,7 +45,7 @@ export default {
         target: {
           namespace: 'android_app',
           package_name: 'com.seeker_scout',
-          sha256_cert_fingerprints: [env.ANDROID_CERT_SHA256 || ''],
+          sha256_cert_fingerprints: [colonFingerprint(env.ANDROID_CERT_SHA256 || '')],
         },
       }];
       return new Response(JSON.stringify(links), {
@@ -94,6 +94,14 @@ export default {
     });
   },
 };
+
+// Android Digital Asset Links expects AA:BB:CC:... (32 colon-separated bytes).
+// A bare hex digest makes the parser fail and the wallet shows
+// "Verification failed" even though the JSON looks right.
+function colonFingerprint(hex) {
+  const clean = String(hex).replace(/[^0-9a-fA-F]/g, '').toUpperCase();
+  return (clean.match(/.{1,2}/g) || []).join(':');
+}
 
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
