@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:05,000
+Every hour, hundreds of new tokens launch on Solana.
+
+2
+00:00:05,000 --> 00:00:10,000
+Most are noise. Some will take your money.
+
+3
+00:00:10,000 --> 00:00:15,000
+Seeker Scout does the screening for you.
+
+4
+00:00:15,000 --> 00:00:17,000
+One tap.
+
+5
+00:00:17,000 --> 00:00:21,000
+Ten live pools, scored before you can squint at a chart.
+
+6
+00:00:21,000 --> 00:00:24,500
+Every point is traceable. No black-box AI.
+
+7
+00:00:24,500 --> 00:00:27,500
+Connect with Seeker — one tap.
+
+8
+00:00:27,500 --> 00:00:30,000
+The wallet verifies the app, then you authorize.
+
+9
+00:00:30,000 --> 00:00:33,000
+Sign a message to prove who you are.
+
+10
+00:00:33,000 --> 00:00:35,500
+No custody. Scout never moves funds.
+
+11
+00:00:35,500 --> 00:00:38,000
+Straight answers, on screen.
+
+12
+00:00:38,000 --> 00:00:42,000
+Seeker Scout. Scan first. Score it. Don't get rugged.
