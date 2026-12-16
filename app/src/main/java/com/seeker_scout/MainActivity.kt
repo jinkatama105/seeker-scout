@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.seeker_scout.agent.ScoutBrief
 import com.seeker_scout.agent.Verdict
 import com.seeker_scout.ui.theme.Accent
+import com.seeker_scout.ui.theme.AccentDeep
 import com.seeker_scout.ui.theme.Bg
 import com.seeker_scout.ui.theme.CardWhite
 import com.seeker_scout.ui.theme.Faint
@@ -60,6 +61,8 @@ import com.seeker_scout.ui.theme.GreenInk
 import com.seeker_scout.ui.theme.GreenTint
 import com.seeker_scout.ui.theme.Ink
 import com.seeker_scout.ui.theme.Line
+import com.seeker_scout.ui.theme.Periwinkle
+import com.seeker_scout.ui.theme.PeriwinkleDeep
 import com.seeker_scout.ui.theme.PinkInk
 import com.seeker_scout.ui.theme.PinkTint
 import com.seeker_scout.ui.theme.RedInk
@@ -126,30 +129,23 @@ fun WalletScreen(
 ) {
     var key by remember { mutableStateOf("") }
     LazyColumn(
-        modifier = modifier.fillMaxSize().padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 12.dp, bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { ScoutHero(state.scouting, state.briefs.size, state.sample) }
 
-        // Primary CTA in the thumb zone.
+        // The big number — like a price — plus one primary pill, white on blue.
         item {
-            Button(
-                onClick = { onScout(key) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(12.dp),
+            BigPriceCard(
+                scanning = state.scouting,
+                score = state.briefs.maxByOrNull { it.score }?.score,
+                onTap = { onScout(key) },
                 enabled = !state.scouting && (
                     key.isNotBlank() || BuildConfig.COINGECKO_API_KEY.isNotBlank() ||
                         BuildConfig.COINGECKO_PROXY.isNotBlank()
                     ),
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
-            ) {
-                Text(
-                    if (state.scouting) "Scouting new pools…" else "Scout new pools",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                )
-            }
+            )
         }
 
         // Wallet identity, explained straight.
@@ -167,12 +163,12 @@ fun WalletScreen(
                         OutlinedButton(
                             onClick = onSignMessage,
                             enabled = !state.isLoading,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(999.dp),
                         ) { Text("Sign message") }
                         OutlinedButton(
                             onClick = onDisconnect,
                             enabled = !state.isLoading,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(999.dp),
                         ) { Text("Disconnect") }
                     }
                 }
@@ -194,7 +190,7 @@ fun WalletScreen(
                     onClick = onSample,
                     enabled = !state.scouting,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(999.dp),
                 ) { Text("Try sample pools · offline") }
             }
         }
@@ -203,7 +199,7 @@ fun WalletScreen(
                 OutlinedTextField(
                     value = key, onValueChange = { key = it.trim() }, singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     label = { Text("CoinGecko key · session only") },
                     visualTransformation = PasswordVisualTransformation(),
                 )
@@ -235,14 +231,78 @@ fun WalletScreen(
     }
 }
 
+/**
+ * Big-number card in the yoko style: huge score on the right, one white pill
+ * CTA under it — "the price is the biggest thing on the screen".
+ */
+@Composable
+private fun BigPriceCard(scanning: Boolean, score: Int?, onTap: () -> Unit, enabled: Boolean) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(PeriwinkleDeep)
+            .padding(18.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "BEST SCORE",
+                color = Color.White.copy(alpha = .8f),
+                fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Text("New pools", color = Color.White.copy(alpha = .8f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(
+                if (scanning) "…" else score?.let { "$it" } ?: "—",
+                color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Black, lineHeight = 60.sp,
+            )
+            Text(
+                "/100",
+                color = Color.White.copy(alpha = .6f),
+                fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 10.dp, start = 4.dp),
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                if (scanning) "scouting…" else if (score == null) "waiting" else "risk-screen",
+                color = Color.White.copy(alpha = .7f),
+                fontSize = 12.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = onTap,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(999.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = PeriwinkleDeep,
+                disabledContainerColor = Color.White.copy(alpha = .4f),
+                disabledContentColor = PeriwinkleDeep.copy(alpha = .6f),
+            ),
+        ) {
+            Text(
+                if (scanning) "Scouting new pools…" else "Scout new pools →",
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 15.sp,
+            )
+        }
+    }
+}
+
 @Composable
 private fun WhitePanel(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(CardWhite)
-            .border(1.dp, Line, RoundedCornerShape(16.dp))
+            .border(1.dp, Line, RoundedCornerShape(20.dp))
             .padding(14.dp),
     ) { content() }
 }
@@ -254,30 +314,56 @@ private fun BriefCard(brief: ScoutBrief, sample: Boolean) {
         Verdict.WATCH -> PinkTint to PinkInk
         Verdict.REJECT -> RedTint to RedInk
     }
+    val accent = when (brief.verdict) {
+        Verdict.PASS -> GreenInk
+        Verdict.WATCH -> PinkInk
+        Verdict.REJECT -> RedInk
+    }
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(CardWhite)
-            .border(1.dp, Line, RoundedCornerShape(16.dp))
+            .border(1.dp, Line, RoundedCornerShape(22.dp))
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text(brief.candidate.symbol, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-            Spacer(Modifier.width(8.dp))
-            Text("${brief.score}/100", color = Slate, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.weight(1f))
+            Box(
+                Modifier.size(34.dp).clip(RoundedCornerShape(17.dp)).background(chipBg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(brief.candidate.symbol.take(1), color = accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(brief.candidate.symbol, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                Text(brief.candidate.name, color = Faint, fontSize = 11.sp, maxLines = 1)
+            }
             Text(
                 brief.verdict.name,
                 color = chipInk,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(chipBg).padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(chipBg).padding(horizontal = 10.dp, vertical = 4.dp),
             )
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                "${brief.score}",
+                color = accent,
+                fontSize = 40.sp, fontWeight = FontWeight.Black, lineHeight = 42.sp,
+            )
+            Text(
+                "/100",
+                color = Faint,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 6.dp, start = 3.dp),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         Text(brief.body(), color = Slate, fontSize = 12.sp, lineHeight = 17.sp)
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             if (sample) "Sample data · offline" else "Data by CoinGecko API",
             color = Faint, fontSize = 10.sp,
@@ -288,7 +374,7 @@ private fun BriefCard(brief: ScoutBrief, sample: Boolean) {
 @Composable
 private fun Steps() {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("HOW IT WORKS", color = Accent, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Text("HOW IT WORKS", color = Periwinkle, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
         Text(
             "From a fresh pool to a verdict in one tap.",
             color = Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 24.sp,
@@ -303,16 +389,16 @@ private fun Steps() {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(999.dp))
                     .background(CardWhite)
-                    .border(1.dp, Line, RoundedCornerShape(14.dp))
-                    .padding(14.dp),
+                    .border(1.dp, Line, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(Tint),
+                    Modifier.size(30.dp).clip(RoundedCornerShape(15.dp)).background(Tint),
                     contentAlignment = Alignment.Center,
-                ) { Text(n, color = Accent, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                ) { Text(n, color = Periwinkle, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(p.first, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -333,15 +419,15 @@ private fun Faq() {
         "Do I need an API key?" to "No. The proxy injects the key server-side; the APK ships no key.",
     )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("FAQ", color = Accent, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+        Text("FAQ", color = Periwinkle, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
         Text("Straight answers.", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         qa.forEachIndexed { i, (q, a) ->
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .background(CardWhite)
-                    .border(1.dp, Line, RoundedCornerShape(14.dp))
+                    .border(1.dp, Line, RoundedCornerShape(20.dp))
                     .clickable { open = if (open == i) -1 else i }
                     .padding(14.dp),
             ) {
