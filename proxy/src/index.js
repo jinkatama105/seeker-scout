@@ -36,6 +36,24 @@ export default {
     const pro = env.COINGECKO_PRO === '1';
     const key = env.COINGECKO_KEY;
 
+    // Digital Asset Links: lets wallets verify our app identity (MWA).
+    // Served from the same origin as DappIdentity(host) so `Status: Verified`
+    // shows up in the wallet prompt.
+    if (url.pathname === '/.well-known/assetlinks.json') {
+      const links = [{
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'com.seeker_scout',
+          sha256_cert_fingerprints: [env.ANDROID_CERT_SHA256 || ''],
+        },
+      }];
+      return new Response(JSON.stringify(links), {
+        status: 200,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      });
+    }
+
     if (url.pathname === '/health') {
       return json({ ok: true, pro, has_key: Boolean(key) });
     }

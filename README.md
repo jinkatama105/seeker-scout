@@ -108,7 +108,7 @@ set.
 
 ## Demo video
 
-Up to 3 minutes, link added here before submission (pending).
+https://youtube.com/shorts/y5r-a_wLcv4
 
 ## Proxy
 

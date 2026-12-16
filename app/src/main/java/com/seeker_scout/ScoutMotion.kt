@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -117,49 +118,15 @@ internal fun ScoutHero(scanning: Boolean, count: Int, sample: Boolean) {
             PillRow("liquidity", "next check", Mango, 1, enter.value)
             Spacer(Modifier.height(12.dp))
 
-            // The product: a stacked cup that bobs and spins.
+            // The product: a proper yogurt cup that bobs and sways.
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(150.dp)
+                    .wrapContentHeight()
                     .graphicsLayer { scaleX = enterScale; scaleY = enterScale; alpha = enterAlpha },
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(Modifier.size(160.dp)) {
-                    val c = center
-                    val bobY = hover.value * 6.dp.toPx()
-                    // gentle shadow
-                    drawOval(Color.Black.copy(alpha = .18f), topLeft = Offset(c.x - 62.dp.toPx(), c.y + 52.dp.toPx() + bobY * .3f), size = Size(124.dp.toPx(), 26.dp.toPx()))
-                    translate(top = bobY) {
-                        // cup body
-                        drawRoundRect(
-                            Brush.verticalGradient(listOf(PeriwinkleSoft, Periwinkle)),
-                            topLeft = Offset(c.x - 44.dp.toPx(), c.y - 14.dp.toPx()),
-                            size = Size(88.dp.toPx(), 78.dp.toPx()),
-                            cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx()),
-                        )
-                        drawRoundRect(
-                            Color.Black.copy(alpha = .10f),
-                            topLeft = Offset(c.x - 44.dp.toPx(), c.y - 14.dp.toPx()),
-                            size = Size(88.dp.toPx(), 78.dp.toPx()),
-                            cornerRadius = CornerRadius(22.dp.toPx(), 22.dp.toPx()),
-                            style = Stroke(3.dp.toPx()),
-                        )
-                        // swirled yogurt: two blobs, one spinning slowly
-                        rotate(spin.value, Offset(c.x, c.y - 20.dp.toPx())) {
-                            drawCircle(Mango, 30.dp.toPx(), Offset(c.x - 8.dp.toPx(), c.y - 26.dp.toPx()))
-                            drawCircle(Strawberry, 21.dp.toPx(), Offset(c.x + 18.dp.toPx(), c.y - 32.dp.toPx()))
-                            drawCircle(Color.White.copy(alpha = .9f), 9.dp.toPx(), Offset(c.x + 2.dp.toPx(), c.y - 50.dp.toPx()))
-                        }
-                        // little label on the cup
-                        drawRoundRect(
-                            Color.White.copy(alpha = .85f),
-                            topLeft = Offset(c.x - 18.dp.toPx(), c.y + 22.dp.toPx()),
-                            size = Size(36.dp.toPx(), 14.dp.toPx()),
-                            cornerRadius = CornerRadius(7.dp.toPx(), 7.dp.toPx()),
-                        )
-                    }
-                }
+                YogurtCup(scanning = scanning)
             }
         }
     }
